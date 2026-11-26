@@ -1,0 +1,712 @@
+{
+  "schema_version": 1,
+  "tool": "vision-bench",
+  "pipeline": "stream",
+  "run_id": "stream-20261117-170838",
+  "label": "k8s-pub-thread",
+  "created_at": "2026-11-17 14:08:38 UTC",
+  "environment": {
+    "system": "Windows 10 (AMD64)",
+    "cpu_cores": 28,
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "python": "3.12.3",
+    "wall_s": 1226.6,
+    "finished_at": "2026-11-17 14:29:05 UTC"
+  },
+  "config": {
+    "pipeline": "stream",
+    "profile": "default",
+    "label": "k8s-pub-thread",
+    "notes": "yolo: publish-thread + background commit, lz4+linger; без блокировок диспетчера",
+    "source_video": "data\\Praha_air.mp4",
+    "mock": false,
+    "keep_artifacts": false,
+    "measure_drain": true,
+    "scrape_interval_s": 15.0,
+    "criteria": {
+      "stream_e2e_p95_budget_s": 2.0,
+      "rate_match_min": 0.95,
+      "lag_slope_max_per_s": 0.5
+    },
+    "endpoints": {
+      "api": "http://localhost:8000",
+      "prometheus": "http://localhost:9090",
+      "rtsp_publish": "rtsp://localhost:8554/bench/src",
+      "rtsp_source": "rtsp://mediamtx:8554/bench/src"
+    },
+    "stream_profile": {
+      "scale": "streams",
+      "steps": [
+        2,
+        4,
+        6,
+        8,
+        12,
+        16,
+        24
+      ],
+      "fps": 15,
+      "settle_s": 25.0,
+      "measure_s": 90.0
+    }
+  },
+  "source": {
+    "mode": "rtsp",
+    "source_video": "data\\Praha_air.mp4",
+    "clip": "clip_a2c6b40d1abf_60s.mp4",
+    "clip_duration_s": 60.0,
+    "clip_fps": 25.0,
+    "resolution": "1280x720",
+    "codec": "h264",
+    "publish_url": "rtsp://localhost:8554/bench/src",
+    "platform_reads": "rtsp://mediamtx:8554/bench/src"
+  },
+  "steps": [
+    {
+      "index": 1,
+      "offered": {
+        "streams": 2,
+        "fps_per_stream": 15,
+        "offered_fps": 30.0
+      },
+      "actual": {
+        "received_fps": 31.41,
+        "processed_fps": 31.43,
+        "error_fps": null
+      },
+      "latency": {
+        "metric": "frame_e2e_latency_seconds (захват кадра → коммит в БД)",
+        "p50": 0.0744,
+        "p95": 0.0978,
+        "p99": 0.0999,
+        "budget_s": 2.0
+      },
+      "lag": {
+        "yolo-workers": {
+          "slope_per_s": 0.059,
+          "end": 87.0,
+          "max": 98.0
+        },
+        "detection-writer": {
+          "slope_per_s": -0.006,
+          "end": 0.0,
+          "max": 2.0
+        }
+      },
+      "stages": {
+        "queue_raw_frames": {
+          "count": 2826.3173,
+          "p50": 0.005,
+          "p95": 0.0095,
+          "p99": 0.0099,
+          "mean": 0.0051
+        },
+        "decode": null,
+        "inference": {
+          "count": 2828.5392,
+          "p50": 0.03,
+          "p95": 0.048,
+          "p99": 0.0496,
+          "mean": 0.03
+        },
+        "queue_detections": {
+          "count": 2809.8934,
+          "p50": 0.0096,
+          "p95": 0.0461,
+          "p99": 0.0495,
+          "mean": 0.0179
+        },
+        "write": {
+          "count": 1979.9583,
+          "p50": 0.0283,
+          "p95": 0.0479,
+          "p99": 0.0496,
+          "mean": 0.0283
+        }
+      },
+      "checks": {
+        "rate_match": true,
+        "lag_stable": true,
+        "latency_budget": true
+      },
+      "verdict": "stable",
+      "failed_checks": [],
+      "window": {
+        "t_start": 1794924610.1601427,
+        "t_end": 1794924700.1548626,
+        "measure_s": 90
+      }
+    },
+    {
+      "index": 2,
+      "offered": {
+        "streams": 4,
+        "fps_per_stream": 15,
+        "offered_fps": 60.0
+      },
+      "actual": {
+        "received_fps": 62.02,
+        "processed_fps": 62.02,
+        "error_fps": null
+      },
+      "latency": {
+        "metric": "frame_e2e_latency_seconds (захват кадра → коммит в БД)",
+        "p50": 0.0752,
+        "p95": 0.0984,
+        "p99": 0.1902,
+        "budget_s": 2.0
+      },
+      "lag": {
+        "yolo-workers": {
+          "slope_per_s": -0.09,
+          "end": 177.0,
+          "max": 187.0
+        },
+        "detection-writer": {
+          "slope_per_s": -0.021,
+          "end": 0.0,
+          "max": 4.0
+        }
+      },
+      "stages": {
+        "queue_raw_frames": {
+          "count": 5577.1269,
+          "p50": 0.0051,
+          "p95": 0.0097,
+          "p99": 0.0373,
+          "mean": 0.0059
+        },
+        "decode": null,
+        "inference": {
+          "count": 5581.535,
+          "p50": 0.0301,
+          "p95": 0.0481,
+          "p99": 0.0497,
+          "mean": 0.0302
+        },
+        "queue_detections": {
+          "count": 5566.8787,
+          "p50": 0.0137,
+          "p95": 0.0469,
+          "p99": 0.0499,
+          "mean": 0.0197
+        },
+        "write": {
+          "count": 2281.3173,
+          "p50": 0.0287,
+          "p95": 0.048,
+          "p99": 0.0497,
+          "mean": 0.0288
+        }
+      },
+      "checks": {
+        "rate_match": true,
+        "lag_stable": true,
+        "latency_budget": true
+      },
+      "verdict": "stable",
+      "failed_checks": [],
+      "window": {
+        "t_start": 1794924788.7344837,
+        "t_end": 1794924878.7310698,
+        "measure_s": 90
+      }
+    },
+    {
+      "index": 3,
+      "offered": {
+        "streams": 6,
+        "fps_per_stream": 15,
+        "offered_fps": 90.0
+      },
+      "actual": {
+        "received_fps": 94.4,
+        "processed_fps": 94.39,
+        "error_fps": null
+      },
+      "latency": {
+        "metric": "frame_e2e_latency_seconds (захват кадра → коммит в БД)",
+        "p50": 0.0773,
+        "p95": 0.1883,
+        "p99": 0.5244,
+        "budget_s": 2.0
+      },
+      "lag": {
+        "yolo-workers": {
+          "slope_per_s": -0.078,
+          "end": 255.0,
+          "max": 275.0
+        },
+        "detection-writer": {
+          "slope_per_s": 0.069,
+          "end": 5.0,
+          "max": 5.0
+        }
+      },
+      "stages": {
+        "queue_raw_frames": {
+          "count": 8491.1611,
+          "p50": 0.0051,
+          "p95": 0.0098,
+          "p99": 0.037,
+          "mean": 0.0058
+        },
+        "decode": null,
+        "inference": {
+          "count": 8495.198,
+          "p50": 0.03,
+          "p95": 0.0481,
+          "p99": 0.0497,
+          "mean": 0.0301
+        },
+        "queue_detections": {
+          "count": 8488.4727,
+          "p50": 0.0197,
+          "p95": 0.0489,
+          "p99": 0.299,
+          "mean": 0.0279
+        },
+        "write": {
+          "count": 2731.1354,
+          "p50": 0.0285,
+          "p95": 0.0481,
+          "p99": 0.0498,
+          "mean": 0.0293
+        }
+      },
+      "checks": {
+        "rate_match": true,
+        "lag_stable": true,
+        "latency_budget": true
+      },
+      "verdict": "stable",
+      "failed_checks": [],
+      "window": {
+        "t_start": 1794924967.3583355,
+        "t_end": 1794925057.3550947,
+        "measure_s": 90
+      }
+    },
+    {
+      "index": 4,
+      "offered": {
+        "streams": 8,
+        "fps_per_stream": 15,
+        "offered_fps": 120.0
+      },
+      "actual": {
+        "received_fps": 125.49,
+        "processed_fps": 125.42,
+        "error_fps": null
+      },
+      "latency": {
+        "metric": "frame_e2e_latency_seconds (захват кадра → коммит в БД)",
+        "p50": 0.0815,
+        "p95": 0.2308,
+        "p99": 0.8655,
+        "budget_s": 2.0
+      },
+      "lag": {
+        "yolo-workers": {
+          "slope_per_s": 0.045,
+          "end": 343.0,
+          "max": 364.0
+        },
+        "detection-writer": {
+          "slope_per_s": -0.226,
+          "end": 9.0,
+          "max": 34.0
+        }
+      },
+      "stages": {
+        "queue_raw_frames": {
+          "count": 11289.9123,
+          "p50": 0.0055,
+          "p95": 0.0261,
+          "p99": 0.0452,
+          "mean": 0.0071
+        },
+        "decode": null,
+        "inference": {
+          "count": 11288.872,
+          "p50": 0.0313,
+          "p95": 0.0603,
+          "p99": 0.0921,
+          "mean": 0.0328
+        },
+        "queue_detections": {
+          "count": 11240.8949,
+          "p50": 0.0195,
+          "p95": 0.049,
+          "p99": 0.472,
+          "mean": 0.0332
+        },
+        "write": {
+          "count": 4277.2684,
+          "p50": 0.0284,
+          "p95": 0.0481,
+          "p99": 0.0499,
+          "mean": 0.0298
+        }
+      },
+      "checks": {
+        "rate_match": true,
+        "lag_stable": true,
+        "latency_budget": true
+      },
+      "verdict": "stable",
+      "failed_checks": [],
+      "window": {
+        "t_start": 1794925146.1629786,
+        "t_end": 1794925236.172701,
+        "measure_s": 90
+      }
+    },
+    {
+      "index": 5,
+      "offered": {
+        "streams": 12,
+        "fps_per_stream": 15,
+        "offered_fps": 180.0
+      },
+      "actual": {
+        "received_fps": 187.94,
+        "processed_fps": 188.01,
+        "error_fps": null
+      },
+      "latency": {
+        "metric": "frame_e2e_latency_seconds (захват кадра → коммит в БД)",
+        "p50": 0.1651,
+        "p95": 0.4923,
+        "p99": 1.9124,
+        "budget_s": 2.0
+      },
+      "lag": {
+        "yolo-workers": {
+          "slope_per_s": -0.355,
+          "end": 504.0,
+          "max": 543.0
+        },
+        "detection-writer": {
+          "slope_per_s": -0.036,
+          "end": 20.0,
+          "max": 20.0
+        }
+      },
+      "stages": {
+        "queue_raw_frames": {
+          "count": 16904.5232,
+          "p50": 0.0078,
+          "p95": 0.0459,
+          "p99": 0.0931,
+          "mean": 0.0176
+        },
+        "decode": null,
+        "inference": {
+          "count": 16922.2257,
+          "p50": 0.0656,
+          "p95": 0.0977,
+          "p99": 0.2013,
+          "mean": 0.0656
+        },
+        "queue_detections": {
+          "count": 16906.1413,
+          "p50": 0.0287,
+          "p95": 0.1713,
+          "p99": 0.7874,
+          "mean": 0.0552
+        },
+        "write": {
+          "count": 4326.9946,
+          "p50": 0.0295,
+          "p95": 0.0498,
+          "p99": 0.0979,
+          "mean": 0.0335
+        }
+      },
+      "checks": {
+        "rate_match": true,
+        "lag_stable": true,
+        "latency_budget": true
+      },
+      "verdict": "stable",
+      "failed_checks": [],
+      "window": {
+        "t_start": 1794925386.383115,
+        "t_end": 1794925476.392525,
+        "measure_s": 90
+      }
+    },
+    {
+      "index": 6,
+      "offered": {
+        "streams": 16,
+        "fps_per_stream": 15,
+        "offered_fps": 240.0
+      },
+      "actual": {
+        "received_fps": 248.43,
+        "processed_fps": 247.85,
+        "error_fps": null
+      },
+      "latency": {
+        "metric": "frame_e2e_latency_seconds (захват кадра → коммит в БД)",
+        "p50": 0.1878,
+        "p95": 0.7908,
+        "p99": 2.0343,
+        "budget_s": 2.0
+      },
+      "lag": {
+        "yolo-workers": {
+          "slope_per_s": -0.051,
+          "end": 689.0,
+          "max": 712.0
+        },
+        "detection-writer": {
+          "slope_per_s": -0.198,
+          "end": 10.0,
+          "max": 29.0
+        }
+      },
+      "stages": {
+        "queue_raw_frames": {
+          "count": 22333.7524,
+          "p50": 0.0188,
+          "p95": 0.0488,
+          "p99": 0.2043,
+          "mean": 0.0258
+        },
+        "decode": null,
+        "inference": {
+          "count": 22313.7682,
+          "p50": 0.0789,
+          "p95": 0.2118,
+          "p99": 0.2464,
+          "mean": 0.0916
+        },
+        "queue_detections": {
+          "count": 22191.1819,
+          "p50": 0.034,
+          "p95": 0.3244,
+          "p99": 0.9287,
+          "mean": 0.0779
+        },
+        "write": {
+          "count": 5460.0826,
+          "p50": 0.0312,
+          "p95": 0.0864,
+          "p99": 0.2194,
+          "mean": 0.0395
+        }
+      },
+      "checks": {
+        "rate_match": true,
+        "lag_stable": true,
+        "latency_budget": true
+      },
+      "verdict": "stable",
+      "failed_checks": [],
+      "window": {
+        "t_start": 1794925624.7353573,
+        "t_end": 1794925714.732586,
+        "measure_s": 90
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "t": 1794924518.489,
+      "phase": "run_start",
+      "step": null,
+      "detail": "run_id=stream-20261117-170838, конвейер stream, профиль default"
+    },
+    {
+      "t": 1794924521.353,
+      "phase": "load_apply",
+      "step": 1,
+      "detail": "цель ступени: 2"
+    },
+    {
+      "t": 1794924585.158,
+      "phase": "load_applied",
+      "step": 1,
+      "detail": "2 стрим(ов) активны, подача 30 fps, развёртывание 64с"
+    },
+    {
+      "t": 1794924610.16,
+      "phase": "measure_start",
+      "step": 1,
+      "detail": "окно 90с"
+    },
+    {
+      "t": 1794924700.19,
+      "phase": "step_done",
+      "step": 1,
+      "detail": "вердикт stable"
+    },
+    {
+      "t": 1794924700.19,
+      "phase": "load_apply",
+      "step": 2,
+      "detail": "цель ступени: 4"
+    },
+    {
+      "t": 1794924763.732,
+      "phase": "load_applied",
+      "step": 2,
+      "detail": "4 стрим(ов) активны, подача 60 fps, развёртывание 64с"
+    },
+    {
+      "t": 1794924788.734,
+      "phase": "measure_start",
+      "step": 2,
+      "detail": "окно 90с"
+    },
+    {
+      "t": 1794924878.766,
+      "phase": "step_done",
+      "step": 2,
+      "detail": "вердикт stable"
+    },
+    {
+      "t": 1794924878.767,
+      "phase": "load_apply",
+      "step": 3,
+      "detail": "цель ступени: 6"
+    },
+    {
+      "t": 1794924942.355,
+      "phase": "load_applied",
+      "step": 3,
+      "detail": "6 стрим(ов) активны, подача 90 fps, развёртывание 64с"
+    },
+    {
+      "t": 1794924967.358,
+      "phase": "measure_start",
+      "step": 3,
+      "detail": "окно 90с"
+    },
+    {
+      "t": 1794925057.387,
+      "phase": "step_done",
+      "step": 3,
+      "detail": "вердикт stable"
+    },
+    {
+      "t": 1794925057.387,
+      "phase": "load_apply",
+      "step": 4,
+      "detail": "цель ступени: 8"
+    },
+    {
+      "t": 1794925121.177,
+      "phase": "load_applied",
+      "step": 4,
+      "detail": "8 стрим(ов) активны, подача 120 fps, развёртывание 64с"
+    },
+    {
+      "t": 1794925146.163,
+      "phase": "measure_start",
+      "step": 4,
+      "detail": "окно 90с"
+    },
+    {
+      "t": 1794925236.226,
+      "phase": "step_done",
+      "step": 4,
+      "detail": "вердикт stable"
+    },
+    {
+      "t": 1794925236.227,
+      "phase": "load_apply",
+      "step": 5,
+      "detail": "цель ступени: 12"
+    },
+    {
+      "t": 1794925361.396,
+      "phase": "load_applied",
+      "step": 5,
+      "detail": "12 стрим(ов) активны, подача 180 fps, развёртывание 125с"
+    },
+    {
+      "t": 1794925386.383,
+      "phase": "measure_start",
+      "step": 5,
+      "detail": "окно 90с"
+    },
+    {
+      "t": 1794925476.473,
+      "phase": "step_done",
+      "step": 5,
+      "detail": "вердикт stable"
+    },
+    {
+      "t": 1794925476.474,
+      "phase": "load_apply",
+      "step": 6,
+      "detail": "цель ступени: 16"
+    },
+    {
+      "t": 1794925599.732,
+      "phase": "load_applied",
+      "step": 6,
+      "detail": "16 стрим(ов) активны, подача 240 fps, развёртывание 123с"
+    },
+    {
+      "t": 1794925624.735,
+      "phase": "measure_start",
+      "step": 6,
+      "detail": "окно 90с"
+    },
+    {
+      "t": 1794925714.817,
+      "phase": "step_done",
+      "step": 6,
+      "detail": "вердикт stable"
+    },
+    {
+      "t": 1794925714.817,
+      "phase": "load_apply",
+      "step": 7,
+      "detail": "цель ступени: 24"
+    },
+    {
+      "t": 1794925744.822,
+      "phase": "abort",
+      "step": null,
+      "detail": "ApiError: POST http://localhost:8000/api/streams недоступен: ('Connection aborted.', ConnectionResetError(10054, 'Удаленный хост принудительно разорвал существующее подключение', None, 10054, None))"
+    }
+  ],
+  "drain": null,
+  "summary": {
+    "max_sustainable": {
+      "step": 6,
+      "offered": 240.0,
+      "units": "fps"
+    },
+    "collapse_point": {
+      "step": null,
+      "offered": null
+    },
+    "not_saturated": true,
+    "early_failure_step": null,
+    "bottleneck": {
+      "stage": "главная статья бюджета e2e (система не насыщена)",
+      "reference_step": 6,
+      "e2e_budget_shares": {
+        "inference": 0.39,
+        "queue_detections": 0.332,
+        "write": 0.168,
+        "queue_raw_frames": 0.11
+      },
+      "evidence": [
+        "на шаге 6: YOLO-инференс — 39% бюджета e2e"
+      ]
+    },
+    "health": {
+      "error_frames_approx": 0,
+      "steps_saturated": 0
+    },
+    "aborted": "ApiError: POST http://localhost:8000/api/streams недоступен: ('Connection aborted.', ConnectionResetError(10054, 'Удаленный хост принудительно разорвал существующее подключение', None, 10054, None))"
+  }
+}
