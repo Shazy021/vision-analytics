@@ -1265,7 +1265,7 @@ elif page == "📡 Стримы":
             "URL источника (RTSP / HLS)",
             placeholder="rtsp://... или https://example.com/cam/playlist.m3u8",
         )
-        stream_fps = st.slider("Частота захвата (FPS)", 1, 10, 5)
+        stream_fps = st.slider("Частота захвата (FPS)", 1, 60, 5)
         submitted = st.form_submit_button("Добавить стрим")
 
         if submitted and stream_name and rtsp_url:
