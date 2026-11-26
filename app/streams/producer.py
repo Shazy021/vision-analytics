@@ -172,7 +172,6 @@ class FrameProducer:
         reopen_on_end = not is_rtsp and self.stream_id is not None
 
         src_fps = cap.get(cv2.CAP_PROP_FPS) or 30
-        target_period = 1.0 / self.fps
         # Сквозной номер кадра (ключ в MinIO); продолжается с прошлого
         # максимума — см. _initial_frame_index().
         frame_index = self._initial_frame_index()
@@ -185,15 +184,21 @@ class FrameProducer:
         frame_period = 1.0 / src_fps
         next_read = time.monotonic()
 
-        # Отбор кадров по НАСТОЯЩЕМУ ВРЕМЕНИ, а не целым шагом по номеру
-        # кадра. Раньше брали каждый int(src_fps/fps)-й кадр: на источнике
-        # 25 fps при fps=10 это int(2.5)=2 → каждый 2-й → 12.5 fps вместо
-        # заказанных 10 — целочисленный skip умеет только делители частоты
-        # источника. Теперь кадр уходит, когда с прошлой отправки прошло
-        # >= 1/fps: частота держится на любом src_fps. Если источник сам
-        # медленнее заказанного fps, шлём каждый кадр — быстрее источника
-        # не выжать.
-        next_send = time.monotonic()
+        # Отбор кадров дробным шагом по СЧЁТУ кадров, с аккумулятором
+        # остатка. Две прежние схемы сломаны каждая по-своему:
+        # - целый шаг int(src_fps/fps): на 25 fps при fps=10 int(2.5)=2 →
+        #   каждый 2-й → 12.5 fps вместо заказанных 10;
+        # - гейт по настоящему времени: HLS (сегменты по ~10 с) приезжает
+        #   пачками — ffmpeg скартывает весь сегмент за доли секунды, окно
+        #   «раз в 1/fps» успевает пропустить ~7 отправок из 245, остальное
+        #   выбрасывается при пересинхронизации. Живой HLS-стенд давал
+        #   0.7 fps вместо 30 (Prometheus: raw_frames 0.8 msg/s).
+        # Дробный аккумулятор: средняя частота точна на любом src_fps,
+        # а пачка сегмента уходит целиком (Kafka и yolo-окно её примут).
+        # Если источник медленнее заказанного fps (skip<1), шлём каждый
+        # кадр — быстрее источника не выжать.
+        skip = max(src_fps / self.fps, 1.0)
+        send_acc = skip  # первый кадр уходит сразу
 
         logger.info(
             "Streaming → Kafka '%s' at %d fps (source=%s, stream_id=%s%s)",
@@ -235,15 +240,9 @@ class FrameProducer:
                         time.sleep(next_read - now)
                     next_read = time.monotonic() + frame_period
 
-                now = time.monotonic()
-                if now >= next_send:
-                    # План следующей отправки; если отстали (источник встал
-                    # или просадка часов) — не догоняем пачкой, а
-                    # пересинхронизируемся на «сейчас», иначе после stalls
-                    # частота на время улетела бы выше заказа.
-                    next_send += target_period
-                    if next_send < now:
-                        next_send = now
+                send_acc += 1.0
+                if send_acc >= skip:
+                    send_acc -= skip
 
                     ret, frame = cap.retrieve()
                     if not ret:

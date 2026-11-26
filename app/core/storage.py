@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 
 import urllib3
 from minio import Minio
+from minio.deleteobjects import DeleteObject
 from minio.error import S3Error
 
 from app.core.config import settings
@@ -159,7 +160,11 @@ def delete_prefix(prefix: str):
     отдельных объектов не прерывают обход — только логируются.
     """
     objects = client.list_objects(BUCKET, prefix=prefix, recursive=True)
-    for error in client.remove_objects(BUCKET, (obj.object_name for obj in objects)):
+    # remove_objects ждёт объекты DeleteObject, а не строки: строки SDK
+    # падает на marshal ('str' object has no attribute 'toxml') — чистка
+    # молча не работала, осиротевшие кадры копились в MinIO.
+    deletes = (DeleteObject(obj.object_name) for obj in objects)
+    for error in client.remove_objects(BUCKET, deletes):
         logger.warning("Не удалось удалить объект при чистке префикса %s: %s", prefix, error)
 
 
