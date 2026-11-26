@@ -401,7 +401,8 @@ services:
   # MinIO — S3-совместимое хранилище файлов
   # ============================================================
   minio:
-    image: minio/minio:latest
+    # minio/minio удалён из Docker Hub (2026), официальный бесплатный канал — Chainguard
+    image: cgr.dev/chainguard/minio:latest
     ports:
       - "9000:9000"     # S3 API
       - "9001:9001"     # Web Console
