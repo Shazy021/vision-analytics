@@ -48,6 +48,14 @@ logger = logging.getLogger(__name__)
 RTSP_CLIP_SECONDS = 60.0
 # Лаг (сообщений), ниже которого очередь считается разгребённой в drain.
 DRAIN_LAG_CLEAN = 5.0
+# Кадр в S3 прилетает ПОЗЖЕ коммита offset'а: yolo-consumer кидает аплоад
+# в io_pool fire-and-forget (иначе сеть MinIO сушила бы окно инференса).
+# После разгребания лага в пуле ещё стоят тысячи отложенных аплоадов —
+# teardown, начатый по одному только лагу, зачищал кадры стрима параллельно
+# с ними, и хвост переживал purge (бенч 2026-11-18: загрузки шли 3.5 минуты
+# после lag=0). Drain ждёт устойчивой тишины в счётчике аплоадов.
+DRAIN_UPLOAD_QUIESCE_S = 30.0
+DRAIN_UPLOAD_TIMEOUT_S = 300.0
 
 
 # ============================================================================
@@ -230,12 +238,33 @@ class _StreamRunner:
             if final and all(v <= DRAIN_LAG_CLEAN for v in final.values()):
                 break
             time.sleep(poll_s)
-        duration = now_epoch() - t0
         cleared = bool(final) and all(v <= DRAIN_LAG_CLEAN for v in final.values())
+        # Лаг молчит — но отложенные io_pool'ом аплоады ещё могут лететь.
+        # Без этого teardown гонит purge вразнонос с хвостом загрузок.
+        uploads_quiesced = False
+        if cleared:
+            quiet_deadline = now_epoch() + DRAIN_UPLOAD_TIMEOUT_S
+            quiet_since: float | None = None
+            while now_epoch() < quiet_deadline:
+                rate = self.prom.instant_value(
+                    "sum(increase(frame_save_duration_seconds_count[15s]))"
+                ) or 0.0
+                if rate <= 0.5:
+                    if quiet_since is None:
+                        quiet_since = now_epoch()
+                    elif now_epoch() - quiet_since >= DRAIN_UPLOAD_QUIESCE_S:
+                        uploads_quiesced = True
+                        break
+                else:
+                    quiet_since = None
+                time.sleep(poll_s)
+        duration = now_epoch() - t0
         detail = (
             f"бэклог разгреблен за {duration:.0f}с" if cleared
             else f"бэклог НЕ разгреблен за {duration:.0f}с: {final}"
         )
+        if cleared and not uploads_quiesced:
+            detail += " (аплоады в S3 НЕ улеглись)"
         self.timeline.add("drain_end", detail)
         return {
             "description": "сколько система разгребала очереди после снятия нагрузки",
@@ -244,6 +273,7 @@ class _StreamRunner:
             "timed_out": not cleared,
             "final_lag": {g: round(v, 1) for g, v in final.items()},
             "cleared": cleared,
+            "uploads_quiesced": uploads_quiesced,
         }
 
     # --------------------------------------------------------------- teardown
