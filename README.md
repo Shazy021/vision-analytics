@@ -120,6 +120,8 @@ ffmpeg -stream_loop -1 -re -i data/test_v.mp4 -c:v copy -an -f rtsp -rtsp_transp
 
 Пайплайн: Producer → Kafka (`raw_frames`) → YOLO Consumer → Kafka (`detections`, ключ — stream_id) → Detection Consumer → трекинг ByteTrack (стабильный `track_id` через гэпы и окклюзии) → PostgreSQL (`stream_detections` + `tracks`).
 
+<p align="center"><img src="demos/tracks.png" alt="Таблица треков стрима: класс, время жизни, число подтвердивших кадров"><br><em>🎯 Таблица треков на странице Стримы — ByteTrack: кто в кадре, когда появился и сколько пробыл.</em></p>
+
 <p align="center"><img src="demos/detection-gallery.png" alt="📋 Галерея детекций стрима: кропы объектов с классом и уверенностью"><br><em>📋 Галерея детекций на странице Стримы — кропы объектов с классом и уверенностью.</em></p>
 
 > 📡 **Публичные камеры без MediaMTX.** Producer открывает и HLS-ссылки
@@ -172,6 +174,8 @@ ffmpeg -stream_loop -1 -re -i data/test_v.mp4 -c:v copy -an -f rtsp -rtsp_transp
 есть переменная `stream_id`), **Video Track** (полная трасса видео-задачи:
 queue wait → задача целиком → этапы чанка decode/inference/write), **Infra**
 (Kafka-лаги, API, процессы).
+
+<p align="center"><img src="demos/Grafana.gif" alt="Grafana под нагрузкой бенчмарка: пропускная способность, лаги Kafka, латентность"><br><em>📈 Grafana во время стрим-бенчмарка: пропускная способность конвейера, лаги Kafka и латентность e2e в реальном времени.</em></p>
 
 Как читать: квантили считаются по скользящему окну 15м — при простое графики
 затухают, это память о последних задачах, а не активность. На «Полной трассе»
